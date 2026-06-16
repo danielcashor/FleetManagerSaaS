@@ -1,0 +1,261 @@
+<section class="route-manager">
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- PANEL LATERAL: Formulario + Lista de Rutas                          -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <aside class="side-panel">
+
+    <!-- Cabecera del panel -->
+    <header class="panel-header">
+      <div class="panel-logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="panel-title">FleetManager</h1>
+        <p class="panel-subtitle">Panel de Rutas GIS</p>
+      </div>
+    </header>
+
+    <!-- Formulario de nueva ruta -->
+    <form class="route-form" (submit)="onSubmit(); $event.preventDefault()" id="new-route-form">
+      <h2 class="form-title">
+        <span class="form-title-icon">➕</span>
+        Nueva Ruta de Entrega
+      </h2>
+
+      <div class="form-group">
+        <label class="form-label" for="driverName">Conductor</label>
+        <input
+          id="driverName"
+          class="form-input"
+          type="text"
+          [(ngModel)]="driverName"
+          name="driverName"
+          placeholder="Nombre del conductor"
+          autocomplete="off"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="origin">
+          <span class="stop-badge stop-badge--origin">A</span>
+          Origen
+        </label>
+        <input
+          id="origin"
+          class="form-input"
+          type="text"
+          [(ngModel)]="origin"
+          name="origin"
+          placeholder="Ciudad o dirección de salida"
+          autocomplete="off"
+          required
+        />
+      </div>
+
+      <!-- Paradas intermedias dinámicas -->
+      <div class="form-group">
+        <label class="form-label">
+          <span class="stop-badge stop-badge--mid">·</span>
+          Paradas intermedias
+        </label>
+
+        @if (intermediateStops.length > 0) {
+          <ul class="stops-list">
+            @for (stop of intermediateStops; track $index) {
+              <li class="stop-item">
+                <span class="stop-index">{{ $index + 1 }}</span>
+                <span class="stop-name">{{ stop }}</span>
+                <button
+                  type="button"
+                  class="stop-remove"
+                  (click)="removeStop($index)"
+                  [attr.aria-label]="'Eliminar parada ' + stop">✕</button>
+              </li>
+            }
+          </ul>
+        }
+
+        <div class="stop-add-row">
+          <input
+            id="newStop"
+            class="form-input stop-input"
+            type="text"
+            [(ngModel)]="newStop"
+            name="newStop"
+            placeholder="Añadir parada (Enter)"
+            autocomplete="off"
+            (keydown)="onStopKeydown($event)"
+          />
+          <button
+            type="button"
+            class="btn btn--add-stop"
+            (click)="addStop()"
+            aria-label="Añadir parada">+</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="destination">
+          <span class="stop-badge stop-badge--dest">B</span>
+          Destino
+        </label>
+        <input
+          id="destination"
+          class="form-input"
+          type="text"
+          [(ngModel)]="destination"
+          name="destination"
+          placeholder="Ciudad o dirección de llegada"
+          autocomplete="off"
+          required
+        />
+      </div>
+
+      <button
+        id="submit-route-btn"
+        type="submit"
+        class="btn btn--primary"
+        [class.btn--loading]="isSubmitting"
+        [disabled]="isSubmitting">
+        @if (isSubmitting) {
+          <span class="spinner"></span> Enviando...
+        } @else {
+          🗺️ Calcular Ruta Real
+        }
+      </button>
+    </form>
+
+    <!-- Lista de rutas históricas -->
+    <section class="routes-list-section">
+      <h2 class="section-title">Historial de Rutas</h2>
+
+      @if (routes.length === 0) {
+        <div class="empty-state">
+          <p>No hay rutas creadas aún.</p>
+          <small>Crea tu primera ruta usando el formulario de arriba.</small>
+        </div>
+      }
+
+      <ul class="routes-list">
+        @for (route of routes; track trackById($index, route)) {
+          <li
+            class="route-card"
+            [class.route-card--selected]="selectedRoute?.id === route.id"
+            [class.route-card--optimized]="isOptimized(route)"
+            (click)="selectRoute(route)"
+            [attr.aria-selected]="selectedRoute?.id === route.id">
+
+            <!-- Estado de optimización -->
+            <div class="route-status">
+              @if (isOptimized(route)) {
+                <span class="status-dot status-dot--ok"></span>
+                <span class="status-text status-text--ok">Optimizada</span>
+              } @else {
+                <span class="status-dot status-dot--pending"></span>
+                <span class="status-text status-text--pending">Procesando…</span>
+              }
+            </div>
+
+            <!-- Info del conductor -->
+            <div class="route-driver">
+              <span class="driver-icon">🧑‍✈️</span>
+              <strong class="driver-name">{{ route.driverName }}</strong>
+            </div>
+
+            <!-- Itinerario de paradas -->
+            <div class="route-itinerary">
+              <div class="itinerary-stop">
+                <span class="stop-badge stop-badge--origin">A</span>
+                <span>{{ route.origin }}</span>
+              </div>
+
+              @for (stop of getIntermediateStops(route); track $index) {
+                <div class="itinerary-connector"></div>
+                <div class="itinerary-stop">
+                  <span class="stop-badge stop-badge--mid">{{ $index + 1 }}</span>
+                  <span>{{ stop }}</span>
+                </div>
+              }
+
+              <div class="itinerary-connector"></div>
+              <div class="itinerary-stop">
+                <span class="stop-badge stop-badge--dest">B</span>
+                <span>{{ route.destination }}</span>
+              </div>
+            </div>
+
+            <!-- Acciones -->
+            <div class="route-actions">
+              @if (isOptimized(route)) {
+                <button
+                  class="btn btn--map"
+                  [class.btn--map-active]="selectedRoute?.id === route.id"
+                  (click)="selectRoute(route); $event.stopPropagation()"
+                  [attr.id]="'view-map-btn-' + route.id">
+                  {{ selectedRoute?.id === route.id ? '🗺️ Ocultando mapa' : '🗺️ Ver en mapa' }}
+                </button>
+                <a
+                  class="btn btn--pdf"
+                  [href]="'http://localhost:5164/api/routes/' + route.id + '/pdf'"
+                  target="_blank"
+                  [attr.id]="'pdf-btn-' + route.id"
+                  (click)="$event.stopPropagation()">
+                  📄 PDF
+                </a>
+              }
+            </div>
+
+          </li>
+        }
+      </ul>
+    </section>
+
+  </aside>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- ÁREA DEL MAPA                                                       -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <main class="map-area">
+    @if (selectedRoute && selectedOptimization) {
+      <!-- Mapa activo con ruta seleccionada -->
+      <div class="map-header">
+        <div class="map-header-info">
+          <h2 class="map-route-title">{{ selectedRoute.origin }} → {{ selectedRoute.destination }}</h2>
+          <p class="map-route-driver">🧑‍✈️ {{ selectedRoute.driverName }} · {{ selectedOptimization.optimized_waypoints.length }} paradas</p>
+        </div>
+        <button class="btn btn--close-map" (click)="selectedRoute = null; selectedOptimization = null" aria-label="Cerrar mapa">✕</button>
+      </div>
+      <app-map-view [optimization]="selectedOptimization" />
+
+      <!-- Leyenda de paradas optimizadas -->
+      <div class="map-legend">
+        @for (wp of selectedOptimization.optimized_waypoints; track $index) {
+          <div class="legend-item">
+            @if ($index === 0) {
+              <span class="stop-badge stop-badge--origin">🚀</span>
+            } @else if ($index === selectedOptimization.optimized_waypoints.length - 1) {
+              <span class="stop-badge stop-badge--dest">🏁</span>
+            } @else {
+              <span class="stop-badge stop-badge--mid">{{ $index }}</span>
+            }
+            <span class="legend-name">{{ wp.name }}</span>
+            <span class="legend-coords">{{ wp.lat.toFixed(3) }}, {{ wp.lon.toFixed(3) }}</span>
+          </div>
+        }
+      </div>
+    } @else {
+      <!-- Placeholder cuando no hay ruta seleccionada -->
+      <div class="map-placeholder">
+        <div class="placeholder-icon">🗺️</div>
+        <h3>Selecciona una ruta optimizada</h3>
+        <p>Haz clic en "Ver en mapa" en cualquier ruta del panel izquierdo para visualizar el trayecto real por carretera.</p>
+      </div>
+    }
+  </main>
+
+</section>

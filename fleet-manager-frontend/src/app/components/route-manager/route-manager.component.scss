@@ -1,0 +1,641 @@
+@use 'sass:color';
+
+// ═══════════════════════════════════════════════════════════════════════════
+// DESIGN TOKENS — Paleta oscura profesional para repartidores
+// ═══════════════════════════════════════════════════════════════════════════
+
+$bg-base:       #0f172a;  // Fondo principal
+$bg-panel:      #1e293b;  // Panel lateral
+$bg-card:       #273549;  // Tarjetas de ruta
+$bg-card-hover: #2d3f58;  // Tarjeta hover
+$bg-input:      #1a2840;  // Inputs
+
+$accent-blue:   #3b82f6;  // Azul eléctrico: acciones principales
+$accent-green:  #22c55e;  // Verde: optimizada / origen
+$accent-amber:  #f59e0b;  // Ámbar: pendiente / paradas intermedias
+$accent-red:    #ef4444;  // Rojo: destino / eliminar
+
+$text-primary:   #f1f5f9;
+$text-secondary: #94a3b8;
+$text-muted:     #64748b;
+
+$border:         rgba(255, 255, 255, 0.08);
+$radius-sm:      8px;
+$radius-md:      12px;
+$radius-lg:      16px;
+
+$transition: all 0.2s ease;
+
+// ═══════════════════════════════════════════════════════════════════════════
+// LAYOUT RAÍZ — Mobile First
+// ═══════════════════════════════════════════════════════════════════════════
+
+.route-manager {
+  display: flex;
+  flex-direction: column;   // Mobile: apilado verticalmente
+  min-height: 100svh;       // svh: respeta la barra de dirección del móvil
+  background: $bg-base;
+  color: $text-primary;
+  font-family: 'Inter', sans-serif;
+
+  // Desktop: panel lateral + mapa lado a lado, scroll bloqueado al body
+  @media (min-width: 1024px) {
+    flex-direction: row;
+    height: 100vh;
+    overflow: hidden;
+    position: fixed;         // Evita el scroll del body en desktop
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PANEL LATERAL
+// ═══════════════════════════════════════════════════════════════════════════
+
+.side-panel {
+  width: 100%;
+  background: $bg-panel;
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid $border;
+
+  // Mobile: el panel tiene scroll propio y altura limitada
+  @media (max-width: 1023px) {
+    overflow-y: auto;
+    max-height: 85svh;       // Deja espacio visible para el mapa debajo
+  }
+
+  @media (min-width: 1024px) {
+    width: 420px;
+    min-width: 380px;
+    max-width: 460px;
+    border-bottom: none;
+    border-right: 1px solid $border;
+    height: 100vh;
+    overflow-y: auto;
+  }
+}
+
+// ─── Cabecera del panel ───────────────────────────────────────────────────
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 24px;
+  border-bottom: 1px solid $border;
+  background: linear-gradient(135deg, rgba($accent-blue, 0.15) 0%, transparent 100%);
+}
+
+.panel-logo {
+  width: 44px;
+  height: 44px;
+  background: linear-gradient(135deg, $accent-blue, color.adjust($accent-blue, $lightness: -15%));
+  border-radius: $radius-sm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba($accent-blue, 0.4);
+}
+
+.panel-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: -0.3px;
+}
+
+.panel-subtitle {
+  font-size: 12px;
+  color: $text-secondary;
+  margin: 2px 0 0;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// FORMULARIO
+// ═══════════════════════════════════════════════════════════════════════════
+
+.route-form {
+  padding: 20px 24px;
+  border-bottom: 1px solid $border;
+}
+
+.form-title {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: $text-primary;
+}
+
+.form-title-icon {
+  font-size: 16px;
+}
+
+.form-group {
+  margin-bottom: 14px;
+}
+
+.form-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: $text-secondary;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin-bottom: 6px;
+}
+
+.form-input {
+  width: 100%;
+  padding: 10px 14px;
+  background: $bg-input;
+  border: 1px solid $border;
+  border-radius: $radius-sm;
+  color: $text-primary;
+  font-size: 14px;
+  font-family: 'Inter', sans-serif;
+  transition: $transition;
+  box-sizing: border-box;
+
+  &::placeholder { color: $text-muted; }
+
+  &:focus {
+    outline: none;
+    border-color: $accent-blue;
+    box-shadow: 0 0 0 3px rgba($accent-blue, 0.15);
+  }
+}
+
+// ─── Lista de paradas intermedias ─────────────────────────────────────────
+
+.stops-list {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stop-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: $bg-card;
+  border: 1px solid $border;
+  border-radius: $radius-sm;
+  padding: 8px 10px;
+  font-size: 13px;
+  animation: slideIn 0.2s ease;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.stop-index {
+  width: 22px;
+  height: 22px;
+  background: rgba($accent-amber, 0.2);
+  color: $accent-amber;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.stop-name {
+  flex: 1;
+  color: $text-primary;
+}
+
+.stop-remove {
+  background: transparent;
+  border: none;
+  color: $text-muted;
+  cursor: pointer;
+  font-size: 12px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: $transition;
+
+  &:hover { color: $accent-red; background: rgba($accent-red, 0.1); }
+}
+
+.stop-add-row {
+  display: flex;
+  gap: 8px;
+
+  .stop-input { flex: 1; }
+}
+
+// ─── Botones ──────────────────────────────────────────────────────────────
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: $radius-sm;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  transition: $transition;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+
+.btn--primary {
+  width: 100%;
+  padding: 12px;
+  background: linear-gradient(135deg, $accent-blue, color.adjust($accent-blue, $lightness: -10%));
+  color: white;
+  font-size: 14px;
+  box-shadow: 0 4px 12px rgba($accent-blue, 0.35);
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba($accent-blue, 0.5);
+  }
+
+  &:active:not(:disabled) { transform: translateY(0); }
+}
+
+.btn--loading { opacity: 0.7; }
+
+.btn--add-stop {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: rgba($accent-blue, 0.15);
+  color: $accent-blue;
+  border: 1px solid rgba($accent-blue, 0.3);
+  font-size: 20px;
+  flex-shrink: 0;
+
+  &:hover { background: rgba($accent-blue, 0.25); }
+}
+
+.btn--map {
+  flex: 1;
+  background: rgba($accent-blue, 0.12);
+  color: $accent-blue;
+  border: 1px solid rgba($accent-blue, 0.25);
+  font-size: 12px;
+  padding: 7px 10px;
+
+  &:hover { background: rgba($accent-blue, 0.22); }
+}
+
+.btn--map-active {
+  background: rgba($accent-blue, 0.25);
+  border-color: $accent-blue;
+}
+
+.btn--pdf {
+  background: rgba($accent-green, 0.12);
+  color: $accent-green;
+  border: 1px solid rgba($accent-green, 0.25);
+  font-size: 12px;
+  padding: 7px 10px;
+
+  &:hover { background: rgba($accent-green, 0.22); }
+}
+
+.btn--close-map {
+  background: rgba(255,255,255,0.07);
+  color: $text-secondary;
+  border: 1px solid $border;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  flex-shrink: 0;
+
+  &:hover { color: $text-primary; background: rgba(255,255,255,0.12); }
+}
+
+// ─── Spinner ──────────────────────────────────────────────────────────────
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// LISTA DE RUTAS
+// ═══════════════════════════════════════════════════════════════════════════
+
+.routes-list-section {
+  padding: 20px 24px;
+  flex: 1;
+}
+
+.section-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: $text-secondary;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin: 0 0 14px;
+}
+
+.routes-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.route-card {
+  background: $bg-card;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: $transition;
+
+  &:hover { background: $bg-card-hover; border-color: rgba($accent-blue, 0.3); }
+
+  &--selected {
+    border-color: $accent-blue;
+    box-shadow: 0 0 0 1px $accent-blue, 0 4px 16px rgba($accent-blue, 0.2);
+  }
+
+  &--optimized { border-left: 3px solid $accent-green; }
+}
+
+// ─── Estado de la tarjeta ─────────────────────────────────────────────────
+
+.route-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+
+  &--ok { background: $accent-green; }
+
+  &--pending {
+    background: $accent-amber;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.5; transform: scale(0.8); }
+}
+
+.status-text {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+
+  &--ok      { color: $accent-green; }
+  &--pending { color: $accent-amber; }
+}
+
+// ─── Driver info ──────────────────────────────────────────────────────────
+
+.route-driver {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.driver-icon { font-size: 16px; }
+
+.driver-name {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+// ─── Itinerario de paradas ────────────────────────────────────────────────
+
+.route-itinerary {
+  margin-bottom: 12px;
+}
+
+.itinerary-stop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: $text-primary;
+}
+
+.itinerary-connector {
+  width: 2px;
+  height: 10px;
+  background: $border;
+  margin: 2px 0 2px 14px;
+}
+
+// ─── Stop badges ──────────────────────────────────────────────────────────
+
+.stop-badge {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 800;
+  flex-shrink: 0;
+
+  &--origin {
+    background: rgba($accent-green, 0.2);
+    color: $accent-green;
+    border: 1px solid rgba($accent-green, 0.4);
+  }
+
+  &--mid {
+    background: rgba($accent-amber, 0.2);
+    color: $accent-amber;
+    border: 1px solid rgba($accent-amber, 0.4);
+  }
+
+  &--dest {
+    background: rgba($accent-red, 0.2);
+    color: $accent-red;
+    border: 1px solid rgba($accent-red, 0.4);
+  }
+}
+
+// ─── Acciones de la tarjeta ───────────────────────────────────────────────
+
+.route-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+// ─── Estado vacío ─────────────────────────────────────────────────────────
+
+.empty-state {
+  text-align: center;
+  padding: 32px 16px;
+  color: $text-muted;
+
+  p { margin: 0 0 8px; font-size: 14px; }
+  small { font-size: 12px; }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ÁREA DEL MAPA
+// ═══════════════════════════════════════════════════════════════════════════
+
+.map-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: $bg-base;
+  position: relative;
+
+  // Mobile: el mapa tiene altura fija y generosa para que sea visible y usable
+  @media (max-width: 1023px) {
+    min-height: 500px;
+    height: 500px;
+  }
+
+  @media (min-width: 1024px) {
+    height: 100vh;
+    overflow: hidden;
+  }
+}
+
+// ─── Cabecera del mapa ────────────────────────────────────────────────────
+
+.map-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: $bg-panel;
+  border-bottom: 1px solid $border;
+  flex-shrink: 0;
+}
+
+.map-route-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 2px;
+}
+
+.map-route-driver {
+  font-size: 12px;
+  color: $text-secondary;
+  margin: 0;
+}
+
+// ─── El componente de mapa ocupa todo el espacio disponible ───────────────
+
+app-map-view {
+  flex: 1;
+  display: block;
+  // Mobile: ocupa el espacio disponible en el bloque de 500px del map-area
+  min-height: 300px;
+
+  @media (min-width: 1024px) {
+    min-height: unset;
+  }
+}
+
+// ─── Leyenda de coordenadas ───────────────────────────────────────────────
+
+.map-legend {
+  display: flex;
+  gap: 8px;
+  padding: 12px 20px;
+  background: $bg-panel;
+  border-top: 1px solid $border;
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.legend-name {
+  font-weight: 600;
+  color: $text-primary;
+}
+
+.legend-coords {
+  color: $text-muted;
+  font-family: monospace;
+  font-size: 11px;
+}
+
+// ─── Placeholder cuando no hay mapa activo ────────────────────────────────
+
+.map-placeholder {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 32px;
+  color: $text-muted;
+  gap: 12px;
+}
+
+.placeholder-icon { font-size: 64px; opacity: 0.4; }
+
+.map-placeholder h3 {
+  font-size: 18px;
+  font-weight: 700;
+  color: $text-secondary;
+  margin: 0;
+}
+
+.map-placeholder p {
+  font-size: 14px;
+  max-width: 340px;
+  line-height: 1.6;
+  margin: 0;
+}
