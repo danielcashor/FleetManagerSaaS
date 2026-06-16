@@ -1,0 +1,5 @@
+feat: initial commit - FleetManager GIS routing system
+
+Stack: Python FastAPI + .NET 8 + Angular 19 + PostgreSQL + Docker
+GIS: Nominatim geocoding + OSRM real road routing + Leaflet dark map
+Features: multi-stop routes, real polyline, mobile-first UI, PDF export

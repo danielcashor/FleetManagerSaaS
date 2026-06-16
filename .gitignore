@@ -1,0 +1,31 @@
+# ─── .NET ───────────────────────────────────────────────────────────────────
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.userprefs
+
+# ─── Python ─────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+FleetManager.Optimizer/venv/
+
+# ─── Angular / Node ──────────────────────────────────────────────────────────
+fleet-manager-frontend/node_modules/
+fleet-manager-frontend/dist/
+fleet-manager-frontend/.angular/
+
+# ─── Docker ──────────────────────────────────────────────────────────────────
+# (el docker-compose.yml SÍ se sube, solo ignoramos datos locales)
+
+# ─── Secretos y configuración local ─────────────────────────────────────────
+appsettings.*.json
+!appsettings.json
+!appsettings.Development.json
+
+# ─── Sistema operativo ───────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini

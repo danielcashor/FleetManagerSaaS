@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="FleetManager.Api/FleetManager.Api.csproj" />
+  <Project Path="FleetManager.Application/FleetManager.Application.csproj" />
+  <Project Path="FleetManager.Domain/FleetManager.Domain.csproj" />
+  <Project Path="FleetManager.Infrastructure/FleetManager.Infrastructure.csproj" />
+</Solution>
